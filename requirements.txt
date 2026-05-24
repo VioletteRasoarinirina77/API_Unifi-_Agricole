@@ -1,0 +1,58 @@
+# ====================
+# Web Framework
+# ====================
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+python-multipart==0.0.9
+
+# ====================
+# Data Processing
+# ====================
+pandas==2.2.2
+numpy==1.26.4
+openpyxl==3.1.2
+
+# ====================
+# Machine Learning
+# ====================
+scikit-learn==1.5.1
+joblib==1.4.2
+xgboost==2.0.3
+
+# ====================
+# Messaging & Async
+# ====================
+pika==1.3.2
+aio-pika==9.4.1
+httpx==0.27.0
+
+# ====================
+# Temporal
+# ====================
+temporalio==1.7.0
+
+# ====================
+# Database
+# ====================
+asyncpg==0.29.0
+sqlalchemy==2.0.35
+psycopg2-binary==2.9.9
+
+# ====================
+# Utilitaires
+# ====================
+python-dotenv==1.0.1
+pydantic==2.8.2
+typing-extensions==4.12.2
+
+# ====================
+# Validation
+# ====================
+marshmallow==3.21.1
+cerberus==1.3.5
+
+# ====================
+# Visualisation
+# ====================
+matplotlib==3.9.2
+seaborn==0.13.2
