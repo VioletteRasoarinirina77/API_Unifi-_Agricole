@@ -7,9 +7,9 @@
 
 ## Plateforme Agricole pour Madagascar
 
-Une plateforme de prediction agricole utilisant l'intelligence artificielle pour aider les agriculteurs � optimiser leurs cultures � Madagascar.
+Une plateforme de prediction agricole utilisant l'intelligence artificielle pour aider les agriculteurs d' optimiser leurs cultures à Madagascar.
 
-### ? Fonctionnalités
+###  Fonctionnalités
 
 - **Prediction de rendement** - Estimez le rendement des cultures par région et saison
 - **Analyse des risques** - Evaluez les risques agricoles (faible, moyen, éleve)
