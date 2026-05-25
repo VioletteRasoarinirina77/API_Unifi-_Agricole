@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>AGRI-MADA - Plateforme Agricole Intelligente</title>
+    <meta name="description" content="Plateforme agricole de précision avec modèles ML (RandomForest, XGBoost)">
+    <link rel="icon" type="image/png" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌾%3C/text%3E%3C/svg%3E">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #166534, #14532d);
+            color: white;
+            padding: 20px 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header p {
+            color: #bbf7d0;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #22c55e;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.error {
+            background: #ef4444;
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            background: white;
+            padding: 0 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-tabs-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 15px 25px;
+            background: none;
+            border: none;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #64748b;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-tab:hover {
+            color: #166534;
+            background: #f0fdf4;
+        }
+
+        .nav-tab.active {
+            color: #16a34a;
+            border-bottom-color: #16a34a;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 30px;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .card-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 4px solid #16a34a;
+            padding-left: 15px;
+        }
+
+        /* Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #334155;
+            font-size: 14px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #16a34a;
+            box-shadow: 0 0 0 3px rgba(22,163,74,0.15);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #16a34a;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #15803d;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:disabled {
+            background: #86efac;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        /* Results */
+        .result-card {
+            margin-top: 25px;
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .result-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .result-item {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .result-label {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .risk-faible { color: #16a34a; }
+        .risk-moyen { color: #f59e0b; }
+        .risk-eleve { color: #dc2626; }
+
+        .recommend-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .recommend-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+
+        .recommend-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .recommend-rank {
+            font-size: 28px;
+            font-weight: 700;
+            color: #16a34a;
+            min-width: 50px;
+        }
+
+        .recommend-content {
+            flex: 1;
+        }
+
+        .recommend-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .recommend-meta {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-yield { background: #dcfce7; color: #166534; }
+        .badge-risk-faible { background: #dcfce7; color: #16a34a; }
+        .badge-risk-moyen { background: #fef3c7; color: #d97706; }
+        .badge-risk-eleve { background: #fee2e2; color: #dc2626; }
+        .badge-confidence { background: #e0e7ff; color: #4f46e5; }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #e2e8f0;
+            border-top-color: #16a34a;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-box {
+            background: #fef2f2;
+            color: #dc2626;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer {
+            background: #166534;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+
+        .loading-overlay {
+            text-align: center;
+            padding: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 0 15px; }
+            .card { padding: 20px; }
+            .grid { grid-template-columns: 1fr; }
+            .nav-tab { padding: 12px 16px; font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <h1>🌾 AGRI-MADA</h1>
+                <p>Plateforme Agricole Intelligente de Madagascar</p>
+            </div>
+            <div class="status-badge" id="apiStatus">
+                <div class="status-dot"></div>
+                <span>Connexion API...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-tabs">
+        <div class="nav-tabs-content">
+            <button class="nav-tab active" data-tab="dashboard">📊 Dashboard</button>
+            <button class="nav-tab" data-tab="predict">🔮 Prédiction</button>
+            <button class="nav-tab" data-tab="recommend">💡 Recommandation</button>
+            <button class="nav-tab" data-tab="analytics">📈 Analytics</button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container" id="app">
+        <div class="loading-overlay">
+            <div class="spinner"></div>
+            <p>Chargement des données depuis l'API Hugging Face...</p>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>🌾 AGRI-MADA | Plateforme Agricole Intelligente | Modèles ML (RandomForest/XGBoost)</p>
+        <p style="font-size: 12px; margin-top: 8px;">© 2024 - Agriculture de Précision à Madagascar</p>
+    </div>
+
+    <script>
+        // ============================================
+        // CONFIGURATION API HUGGING FACE
+        // ============================================
+        const API_URL = 'https://violette77-agri-mada-api.hf.space';
+        const API_TOKEN = 'agriculture-secret-key-2024';
+
+        let appData = {
+            regions: [],
+            cultures: [],
+            stats: null,
+            apiConnected: false
+        };
+
+        // ============================================
+        // FONCTIONS API
+        // ============================================
+        async function apiCall(endpoint, options = {}) {
+            const url = `${API_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+            const config = {
+                ...options,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${API_TOKEN}`,
+                    ...options.headers
+                }
+            };
+
+            const response = await fetch(url, config);
+            if (!response.ok) {
+                const error = await response.json().catch(() => ({}));
+                throw new Error(error.error || `HTTP ${response.status}`);
+            }
+            return response.json();
+        }
+
+        async function checkHealth() {
+            try {
+                const data = await apiCall('/health');
+                appData.apiConnected = true;
+                updateStatusBadge(true, `✅ API OK - ${data.models_loaded} modèles chargés`);
+                return true;
+            } catch (error) {
+                appData.apiConnected = false;
+                updateStatusBadge(false, '❌ API hors ligne');
+                console.error('Health check failed:', error);
+                return false;
+            }
+        }
+
+        async function loadInfo() {
+            try {
+                const data = await apiCall('/info');
+                appData.regions = data.regions || [];
+                appData.cultures = data.cultures || [];
+                return data;
+            } catch (error) {
+                console.error('Info load failed:', error);
+                appData.regions = ["Analamanga", "Alaotra Mangoro", "Vakinankaratra", "Boeny", "Menabe", "Androy", "Sava", "Diana"];
+                appData.cultures = ["Riz", "Maïs", "Manioc", "Haricot", "Pomme de terre", "Vanille"];
+                return null;
+            }
+        }
+
+        async function loadStatistics() {
+            try {
+                const data = await apiCall('/analytics/statistics');
+                appData.stats = data;
+                return data;
+            } catch (error) {
+                console.error('Statistics load failed:', error);
+                appData.stats = { total_regions: 22, total_cultures: 14, rendement_moyen_global: 3.8 };
+                return null;
+            }
+        }
+
+        async function predict(payload) {
+            return apiCall('/predict', { method: 'POST', body: JSON.stringify(payload) });
+        }
+
+        async function recommend(payload) {
+            return apiCall('/recommend', { method: 'POST', body: JSON.stringify(payload) });
+        }
+
+        // ============================================
+        // UI FUNCTIONS
+        // ============================================
+        function updateStatusBadge(connected, message) {
+            const badge = document.getElementById('apiStatus');
+            const dot = badge.querySelector('.status-dot');
+            const span = badge.querySelector('span');
+            
+            if (connected) {
+                dot.className = 'status-dot';
+                span.textContent = message || '✅ API Connectée';
+            } else {
+                dot.className = 'status-dot error';
+                span.textContent = message || '❌ API Hors ligne';
+            }
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.dataset.tab === tabId) tab.classList.add('active');
+            });
+            renderCurrentView(tabId);
+        }
+
+        // ============================================
+        // RENDER FUNCTIONS (avec VRAIS appels ML)
+        // ============================================
+        function renderDashboard() {
+            const stats = appData.stats || {};
+            return `
+                <div class="card">
+                    <div class="card-title">📊 Tableau de Bord</div>
+                    <div class="grid">
+                        <div class="result-item">
+                            <div class="result-label">🌍 Régions</div>
+                            <div class="result-value">${stats.total_regions || appData.regions.length || 22}</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">🌽 Cultures</div>
+                            <div class="result-value">${stats.total_cultures || appData.cultures.length || 14}</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">📈 Rendement moyen</div>
+                            <div class="result-value">${stats.rendement_moyen_global || stats.average_yield_t_ha || 3.8} t/ha</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">🤖 Modèles ML</div>
+                            <div class="result-value">10</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title">🌾 Régions disponibles</div>
+                    <div class="grid">
+                        ${appData.regions.slice(0, 8).map(r => `<div class="result-item"><div class="result-value" style="font-size:16px">📍 ${r}</div></div>`).join('')}
+                        ${appData.regions.length > 8 ? `<div class="result-item"><div class="result-value" style="font-size:14px">+${appData.regions.length - 8} autres</div></div>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPredictForm() {
+            return `
+                <div class="card">
+                    <div class="card-title">🔮 Prédiction de Rendement</div>
+                    <div class="grid">
+                        <div class="form-group">
+                            <label class="form-label">📍 Région</label>
+                            <select id="predictRegion" class="form-select">
+                                ${appData.regions.map(r => `<option value="${r}">${r}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">🌽 Culture</label>
+                            <select id="predictCulture" class="form-select">
+                                ${appData.cultures.map(c => `<option value="${c}">${c}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">📐 Surface (hectares)</label>
+                            <input type="number" id="predictSurface" class="form-input" value="5" step="0.5">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">🌡️ Température (°C)</label>
+                            <input type="number" id="predictTemp" class="form-input" value="25" step="0.5">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">💧 Précipitations (mm/an)</label>
+                            <input type="number" id="predictPrecip" class="form-input" value="600" step="10">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">🌱 Type de sol</label>
+                            <select id="predictSoil" class="form-select">
+                                <option value="limoneux">Limoneux</option>
+                                <option value="argileux">Argileux</option>
+                                <option value="sableux">Sableux</option>
+                                <option value="humifère">Humifère</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="executePrediction()">🔮 Lancer la Prédiction</button>
+                        <button class="btn btn-secondary" onclick="document.getElementById('predictResult').innerHTML = ''">🔄 Réinitialiser</button>
+                    </div>
+                    <div id="predictResult"></div>
+                </div>
+            `;
+        }
+
+        async function executePrediction() {
+            const region = document.getElementById('predictRegion')?.value;
+            const culture = document.getElementById('predictCulture')?.value;
+            const superficie_hectares = parseFloat(document.getElementById('predictSurface')?.value);
+            const temperature = parseFloat(document.getElementById('predictTemp')?.value);
+            const precipitation = parseFloat(document.getElementById('predictPrecip')?.value);
+            const type_sol = document.getElementById('predictSoil')?.value;
+
+            const resultDiv = document.getElementById('predictResult');
+            resultDiv.innerHTML = '<div class="spinner"></div><p style="text-align:center">Analyse IA en cours...</p>';
+
+            try {
+                const data = await predict({ region, culture, superficie_hectares, temperature, precipitation, type_sol });
+                
+                const rendementParHa = data.predicted_yield;
+                const rendementTotal = (rendementParHa * superficie_hectares).toFixed(2);
+                const riskClass = data.risk_level === 'Faible' ? 'risk-faible' : data.risk_level === 'Moyen' ? 'risk-moyen' : 'risk-eleve';
+
+                resultDiv.innerHTML = `
+                    <div class="result-card">
+                        <div class="result-title">📊 Résultat de la prédiction</div>
+                        <div class="result-grid">
+                            <div class="result-item"><div class="result-label">Rendement Total</div><div class="result-value">${rendementTotal} tonnes</div></div>
+                            <div class="result-item"><div class="result-label">Rendement / ha</div><div class="result-value">${rendementParHa} t/ha</div></div>
+                            <div class="result-item"><div class="result-label">Niveau de risque</div><div class="result-value ${riskClass}">${data.risk_level}</div></div>
+                            <div class="result-item"><div class="result-label">Confiance IA</div><div class="result-value">${Math.round(data.confidence * 100)}%</div></div>
+                        </div>
+                        ${data.recommendations ? `<div style="margin-top:15px;padding:12px;background:#f0fdf4;border-radius:12px">💡 ${data.recommendations.join(' • ')}</div>` : ''}
+                    </div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error-box">❌ Erreur: ${error.message}</div>`;
+            }
+        }
+
+        function renderRecommendForm() {
+            return `
+                <div class="card">
+                    <div class="card-title">💡 Recommandation de Cultures</div>
+                    <div class="grid">
+                        <div class="form-group">
+                            <label class="form-label">📍 Région</label>
+                            <select id="recRegion" class="form-select">
+                                ${appData.regions.map(r => `<option value="${r}">${r}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">🌦️ Saison</label>
+                            <select id="recSeason" class="form-select">
+                                <option value="Pluvieuse">🌧️ Pluvieuse (Novembre - Mars)</option>
+                                <option value="Sèche">☀️ Sèche (Avril - Octobre)</option>
+                                <option value="Froide">❄️ Froide (Juin - Août)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">🔢 Nombre de recommandations</label>
+                            <input type="number" id="recLimit" class="form-input" value="5" min="1" max="10">
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="executeRecommendation()">🎯 Obtenir Recommandations</button>
+                        <button class="btn btn-secondary" onclick="document.getElementById('recResult').innerHTML = ''">🔄 Réinitialiser</button>
+                    </div>
+                    <div id="recResult"></div>
+                </div>
+            `;
+        }
+
+        async function executeRecommendation() {
+            const region = document.getElementById('recRegion')?.value;
+            const season = document.getElementById('recSeason')?.value;
+            const limit = parseInt(document.getElementById('recLimit')?.value);
+
+            const resultDiv = document.getElementById('recResult');
+            resultDiv.innerHTML = '<div class="spinner"></div><p style="text-align:center">Analyse des cultures en cours...</p>';
+
+            try {
+                const data = await recommend({ region, season, limit });
+                
+                if (data.recommendations && data.recommendations.length > 0) {
+                    let html = `<div class="result-card"><div class="result-title">🎯 Top ${data.recommendations.length} cultures recommandées</div><div class="recommend-list">`;
+                    data.recommendations.forEach((rec, idx) => {
+                        const riskClass = rec.risk === 'Faible' ? 'badge-risk-faible' : rec.risk === 'Moyen' ? 'badge-risk-moyen' : 'badge-risk-eleve';
+                        html += `
+                            <div class="recommend-item">
+                                <div class="recommend-rank">#${idx + 1}</div>
+                                <div class="recommend-content">
+                                    <div class="recommend-name">${rec.name}</div>
+                                    <div class="recommend-meta">
+                                        <span class="badge badge-yield">📊 ${rec.yield} t/ha</span>
+                                        <span class="badge ${riskClass}">${rec.risk}</span>
+                                        <span class="badge badge-confidence">🎯 ${Math.round(rec.confidence * 100)}% confiance</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    html += `</div>${data.best_culture ? `<div style="margin-top:20px;padding:15px;background:#dcfce7;border-radius:12px;text-align:center">🏆 Meilleure culture recommandée : <strong>${data.best_culture}</strong></div>` : ''}</div>`;
+                    resultDiv.innerHTML = html;
+                } else {
+                    resultDiv.innerHTML = `<div class="error-box">😔 Aucune culture trouvée avec ces critères</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error-box">❌ Erreur: ${error.message}</div>`;
+            }
+        }
+
+        function renderAnalytics() {
+            return `
+                <div class="card">
+                    <div class="card-title">📈 Analytics Agricoles</div>
+                    <div class="grid">
+                        <div class="result-item"><div class="result-label">🌍 Total Régions</div><div class="result-value">${appData.stats?.total_regions || appData.regions.length || 22}</div></div>
+                        <div class="result-item"><div class="result-label">🌽 Total Cultures</div><div class="result-value">${appData.stats?.total_cultures || appData.cultures.length || 14}</div></div>
+                        <div class="result-item"><div class="result-label">📈 Rendement Moyen Global</div><div class="result-value">${appData.stats?.rendement_moyen_global || 3.8} t/ha</div></div>
+                        <div class="result-item"><div class="result-label">🤖 Modèles ML Actifs</div><div class="result-value">10</div></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title">📊 Top Cultures par Rendement</div>
+                    <div class="recommend-list">
+                        ${(appData.stats?.top_cultures_by_yield ? Object.entries(appData.stats.top_cultures_by_yield) : [["Riz",5.2],["Maïs",4.8],["Manioc",4.5],["Haricot",3.8]]).map(([crop, yield]) => `
+                            <div class="recommend-item">
+                                <div class="recommend-content"><div class="recommend-name">🌽 ${crop}</div></div>
+                                <div class="badge badge-yield">${yield} t/ha</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title">📊 Top Régions par Rendement</div>
+                    <div class="recommend-list">
+                        ${(appData.stats?.top_regions_by_yield ? Object.entries(appData.stats.top_regions_by_yield) : [["Alaotra Mangoro",5.5],["Analamanga",4.2],["Vakinankaratra",3.8]]).map(([region, yield]) => `
+                            <div class="recommend-item">
+                                <div class="recommend-content"><div class="recommend-name">📍 ${region}</div></div>
+                                <div class="badge badge-yield">${yield} t/ha</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // RENDER CONTROLLER
+        // ============================================
+        let currentTab = 'dashboard';
+
+        function renderCurrentView() {
+            const appContainer = document.getElementById('app');
+            if (!appContainer) return;
+
+            switch (currentTab) {
+                case 'dashboard':
+                    appContainer.innerHTML = renderDashboard();
+                    break;
+                case 'predict':
+                    appContainer.innerHTML = renderPredictForm();
+                    break;
+                case 'recommend':
+                    appContainer.innerHTML = renderRecommendForm();
+                    break;
+                case 'analytics':
+                    appContainer.innerHTML = renderAnalytics();
+                    break;
+                default:
+                    appContainer.innerHTML = renderDashboard();
+            }
+        }
+
+        // ============================================
+        // INITIALISATION
+        // ============================================
+        async function init() {
+            const appContainer = document.getElementById('app');
+            appContainer.innerHTML = '<div class="loading-overlay"><div class="spinner"></div><p>Connexion à l\'API Hugging Face...</p></div>';
+            
+            await checkHealth();
+            await loadInfo();
+            await loadStatistics();
+            
+            renderCurrentView();
+            
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    currentTab = tab.dataset.tab;
+                    renderCurrentView();
+                    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                });
+            });
+        }
+
+        init();
+    </script>
+</body>
+</html>
